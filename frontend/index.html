@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Node.js Frontend + Backend Demo</title>
+</head>
+<body>
+  <h1>Frontend & Backend Integration Demo</h1>
+
+  <button onclick="loadFile()">Load File Content</button>
+  <pre id="fileContent"></pre>
+
+  <button onclick="loadSystemInfo()">Load System Info</button>
+  <pre id="systemInfo"></pre>
+
+  <script>
+    function loadFile() {
+      fetch('http://localhost:3000/data')
+        .then(res => res.text())
+        .then(data => {
+          document.getElementById('fileContent').textContent = data;
+        });
+    }
+
+    function loadSystemInfo() {
+     fetch('http://localhost:3000/system')
+        .then(res => res.json())
+        .then(data => {
+          document.getElementById('systemInfo').textContent = JSON.stringify(data, null, 2);
+        });
+    }
+  </script>
+</body>
+</html>
