@@ -1,33 +1,73 @@
 <!DOCTYPE html>
-<html>
-<head>
-  <title>Node.js Frontend + Backend Demo</title>
+<html lang="en">
+  <head>
+<meta charset="UTF-8">
+<title>Node js. with frontend</title>
+<style>
+body{font-family: Arial, Helvetica, sans-serif;margin:20px;}
+button{ margin:5px;padding:8px 16px;}
+pre{background: #f4f4ff; padding: 10px;border:1px;color:blue;}
+#status{margin-top: 10px;font-weight: bold;color:brown;}
+
+</style>
+
+
 </head>
 <body>
-  <h1>Frontend & Backend Integration Demo</h1>
-
-  <button onclick="loadFile()">Load File Content</button>
+  <h1> Frontend integration with Backend using Http Sever</h1>
+  <button onclick="loadfile()">Load File</button>
   <pre id="fileContent"></pre>
+  <button onclick="systeminfo()">System Info</button>
+  <pre id="systemContent"></pre>
+  <div id="status"></div>
+  
 
-  <button onclick="loadSystemInfo()">Load System Info</button>
-  <pre id="systemInfo"></pre>
-
+  
   <script>
-    function loadFile() {
-      fetch('http://localhost:3000/data')
-        .then(res => res.text())
-        .then(data => {
-          document.getElementById('fileContent').textContent = data;
-        });
-    }
+const statusE1=document.getElementById('status')
+function setStatus(message,color="red")
+{
+statusE1.textContent=message;
+statusE1.style.color=color;
+}
 
-    function loadSystemInfo() {
-     fetch('http://localhost:3000/system')
-        .then(res => res.json())
-        .then(data => {
-          document.getElementById('systemInfo').textContent = JSON.stringify(data, null, 2);
-        });
-    }
+  function loadfile()
+  {
+   setStatus("Content from file");
+   fetch("http://localhost:3000/data")
+   .then(res=>{
+    if(!res.ok)throw new Error("failed to load");
+    return res.text();
+   })
+   .then(data=>{
+    document.getElementById("fileContent").textContent=data;
+    setStatus("File content loaded successfully",'green');
+   })
+   .catch(err=>{
+    setStatus("Error"+err.message,'red');
+   });
+  }
+
+
+  function systeminfo(){
+
+    setStatus("Loading system info");
+    fetch("http://localhost:3000/system")
+    .then(res=>{
+      if(!res.ok)throw new Error("failed to load");
+    return res.json();
+    })
+    .then(data=>{
+      document.getElementById('systemContent').textContent=JSON.stringify(data,null,2);
+      setStatus('System info Loaded sucessfully','green');
+    })
+    .catch(err=>{
+      setStatus("Error",+err.message,'red');
+    })
+  }
+
   </script>
 </body>
+
+
 </html>

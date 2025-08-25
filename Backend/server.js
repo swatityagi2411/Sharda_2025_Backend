@@ -3,40 +3,42 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 
-const server = http.createServer((req, res) => {
-    // CORS fix
-  res.setHeader("Access-Control-Allow-Origin", "*");
-  
+const myserver = http.createServer((req, res) => {
+  // Enable CORS for all requests
+  res.setHeader('Access-Control-Allow-Origin', '*');
+
   if (req.url === '/data') {
-    const filePath = path.join(__dirname, 'sample.txt');
+    res.writeHead(200, { "Content-Type": "text/plain" });
 
-    fs.access(filePath, fs.constants.F_OK, (err) => {
-      if (err) {
-        res.writeHead(404, { "Content-Type": "text/plain" });
-        return res.end("File not found");
-      }
-
-      res.writeHead(200, { "Content-Type": "text/plain" });
-      fs.createReadStream(filePath).pipe(res);
+    const readStream = fs.createReadStream(path.join(__dirname, 'sample.txt'));
+    readStream.on('error', () => {
+      res.writeHead(404, { "Content-Type": "text/plain" });
+      res.end("File not found on prescribed path");
     });
-  }
+    readStream.pipe(res);
 
-  else if (req.url === '/system') {
-    res.writeHead(200, { "Content-Type": "application/json" });
-    res.end(JSON.stringify({
-      hostname: os.hostname(),
-      platform: os.platform(),
-      freeMemory: os.freemem(),
-      totalMemory: os.totalmem()
-    }, null, 2));
-  }
+  } else if (req.url === '/system') {
+    try {
+      const systemInfo = {
+        hostname: os.hostname(),
+        platform: os.platform(),
+        freeMemory: os.freemem(),
+        totalMemory: os.totalmem()
+      };
+      res.writeHead(200, { "Content-Type": "application/json" });
+      res.end(JSON.stringify(systemInfo, null, 2));
 
-  else {
+    } catch (err) {
+      res.writeHead(500, { "Content-Type": "text/plain" });
+      res.end("Error while fetching system info");
+    }
+
+  } else {
     res.writeHead(404, { "Content-Type": "text/plain" });
-    res.end("404 Not Found");
+    res.end("404 URL not found");
   }
 });
 
-server.listen(3000, () => {
-  console.log('✅ Server running at http://localhost:3000');
+myserver.listen(3000, () => {
+  console.log("Server listening on port 3000");
 });
