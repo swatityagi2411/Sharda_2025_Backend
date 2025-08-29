@@ -37,11 +37,10 @@ const handleSubmit=(e)=>
 //Handler for managing your delete request
  const handleDelete=(id)=>
  {
-axios.delete('http://localhost:5000/api/products/${id}')
+axios.delete(`http://localhost:5000/api/products/${id}`)
 .then(()=>{
   setProducts((prev)=>prev.filter((p)=>p.id!==id));
-}
-)
+})
 .catch((err)=>console.error("error deleteing product:",err));
  }
 
