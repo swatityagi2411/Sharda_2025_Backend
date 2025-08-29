@@ -41,5 +41,20 @@ res.status(201).json(newProduct);
 
 });
 
+//delete routing by id
+app.delete("/api/products/:id",(req,res)=>{
+const id=parseInt(req.params.id);
+const index=products.findIndex((p)=>p.id===id)
+
+if(index===-1){
+  return res.status(404).json({error:"Product not found"});
+}
+
+//remove product from the list
+const deleteProduct=products.splice(index,1);
+res.json(deleteProduct[0]);
+})
+
+
 
 app.listen(PORT,()=>{console.log("server is listening");});
